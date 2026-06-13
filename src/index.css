@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --sidebar-width: 260px;
+  }
+
+  * { @apply border-slate-200 dark:border-slate-700/60; box-sizing: border-box; }
+
+  html { font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; }
+
+  body {
+    @apply bg-slate-50 dark:bg-[#0c0f17] text-slate-900 dark:text-slate-100 font-sans antialiased;
+    background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59,130,246,0.04), transparent);
+  }
+
+  body.dark {
+    background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59,130,246,0.06), transparent);
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-slate-200 dark:bg-slate-700 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-slate-300 dark:bg-slate-600; }
+
+  ::selection { @apply bg-primary-500/20 text-primary-700 dark:text-primary-300; }
+}
+
+@layer components {
+  /* ─── Card ──────────────────────────────── */
+  .card {
+    @apply bg-white dark:bg-[#131928] rounded-2xl border border-slate-200/80 dark:border-slate-700/50 shadow-sm shadow-slate-100/50 dark:shadow-none;
+  }
+
+  .card-glass {
+    @apply bg-white/70 dark:bg-slate-800/60 backdrop-blur-xl rounded-2xl border border-white/50 dark:border-slate-700/40 shadow-lg shadow-slate-200/30 dark:shadow-black/20;
+  }
+
+  /* ─── Sidebar Items ─────────────────────── */
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer select-none;
+  }
+  .sidebar-item-active {
+    @apply bg-primary-600 text-white shadow-md shadow-primary-500/25;
+  }
+  .sidebar-item-inactive {
+    @apply text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100;
+  }
+
+  /* ─── Buttons ───────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none;
+  }
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-500 active:bg-primary-700 text-white focus-visible:ring-primary-500 shadow-sm shadow-primary-500/20 dark:focus-visible:ring-offset-slate-900;
+  }
+  .btn-secondary {
+    @apply bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:bg-slate-300 dark:active:bg-slate-600 text-slate-700 dark:text-slate-200 focus-visible:ring-slate-400 border border-slate-200 dark:border-slate-700;
+  }
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-500 active:bg-red-700 text-white focus-visible:ring-red-500 shadow-sm shadow-red-500/20;
+  }
+  .btn-ghost {
+    @apply hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:ring-slate-400;
+  }
+
+  /* ─── Inputs ────────────────────────────── */
+  .input {
+    @apply w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-400 dark:focus:border-primary-500 transition-all;
+  }
+  .label {
+    @apply block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5;
+  }
+
+  /* ─── Badge ─────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold tracking-wide;
+  }
+
+  /* ─── Table ─────────────────────────────── */
+  .table-th {
+    @apply px-5 py-3.5 text-left text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest;
+  }
+  .table-td {
+    @apply px-5 py-4 text-sm text-slate-700 dark:text-slate-300;
+  }
+
+  /* ─── Page fade-in ──────────────────────── */
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in { animation: pageIn 0.25s ease both; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-slide-in { animation: slideDown 0.18s ease both; }
+
+  /* ─── Glow dot ──────────────────────────── */
+  .status-dot {
+    @apply w-2 h-2 rounded-full flex-shrink-0;
+  }
+
+  /* ─── Progress bar ──────────────────────── */
+  .progress-bar {
+    @apply h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden;
+  }
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-700;
+  }
+}

@@ -1,0 +1,151 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ──────────────────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function memberDoc(orgId, uid) {
+      return get(/databases/$(database)/documents/organizationMembers/$(orgId + '_' + uid));
+    }
+
+    function isMember(orgId) {
+      return isSignedIn() && memberDoc(orgId, request.auth.uid).data != null;
+    }
+
+    function getRole(orgId) {
+      return memberDoc(orgId, request.auth.uid).data.role;
+    }
+
+    function hasRole(orgId, roles) {
+      return isMember(orgId) && getRole(orgId) in roles;
+    }
+
+    function isAdminOrAbove(orgId) {
+      return hasRole(orgId, ['owner', 'admin']);
+    }
+
+    function isTesterOrAbove(orgId) {
+      return hasRole(orgId, ['owner', 'admin', 'tester']);
+    }
+
+    // ─── Users ────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read:  if isSignedIn();
+      allow write: if isOwner(userId);
+    }
+
+    // ─── Organizations ────────────────────────────────────────────────────
+    match /organizations/{orgId} {
+      allow read:   if isMember(orgId);
+      allow create: if isSignedIn();
+      allow update: if hasRole(orgId, ['owner', 'admin']);
+      allow delete: if hasRole(orgId, ['owner']);
+    }
+
+    // ─── Organization Members ─────────────────────────────────────────────
+    match /organizationMembers/{memberId} {
+      allow read:   if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        isMember(resource.data.organizationId)
+      );
+      allow create: if isSignedIn() && (
+        request.resource.data.userId == request.auth.uid ||
+        isAdminOrAbove(request.resource.data.organizationId)
+      );
+      allow update: if isAdminOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId) ||
+                       resource.data.userId == request.auth.uid;
+    }
+
+    // ─── Organization Invites ─────────────────────────────────────────────
+    match /organizationInvites/{inviteId} {
+      allow read:   if isSignedIn() && (
+        resource.data.email == request.auth.token.email ||
+        isMember(resource.data.organizationId)
+      );
+      allow create: if isAdminOrAbove(request.resource.data.organizationId);
+      allow update: if isSignedIn() && resource.data.email == request.auth.token.email;
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Projects ─────────────────────────────────────────────────────────
+    match /projects/{projectId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isAdminOrAbove(request.resource.data.organizationId);
+      allow update: if isAdminOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Categories ───────────────────────────────────────────────────────
+    match /categories/{catId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isAdminOrAbove(request.resource.data.organizationId);
+      allow update: if isAdminOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Test Cases ───────────────────────────────────────────────────────
+    match /testCases/{tcId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isTesterOrAbove(request.resource.data.organizationId);
+      allow update: if isTesterOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Test Templates ───────────────────────────────────────────────────
+    match /testTemplates/{templateId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isTesterOrAbove(request.resource.data.organizationId);
+      allow update: if isTesterOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Test Runs ────────────────────────────────────────────────────────
+    match /testRuns/{runId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isTesterOrAbove(request.resource.data.organizationId);
+      allow update: if isTesterOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Test Executions ─────────────────────────────────────────────────
+    match /testExecutions/{execId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isTesterOrAbove(request.resource.data.organizationId);
+      allow update: if isTesterOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Tasks ────────────────────────────────────────────────────────────
+    match /tasks/{taskId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isTesterOrAbove(request.resource.data.organizationId);
+      allow update: if isTesterOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Issues ───────────────────────────────────────────────────────────
+    match /issues/{issueId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isTesterOrAbove(request.resource.data.organizationId);
+      allow update: if isTesterOrAbove(resource.data.organizationId);
+      allow delete: if isAdminOrAbove(resource.data.organizationId);
+    }
+
+    // ─── Comments ─────────────────────────────────────────────────────────
+    match /comments/{commentId} {
+      allow read:   if isMember(resource.data.organizationId);
+      allow create: if isTesterOrAbove(request.resource.data.organizationId);
+      allow update: if resource.data.userId == request.auth.uid;
+      allow delete: if isAdminOrAbove(resource.data.organizationId) ||
+                       resource.data.userId == request.auth.uid;
+    }
+  }
+}
